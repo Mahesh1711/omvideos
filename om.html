@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Om Videos | Cinematic Editor Studio</title>
+  
+  <!-- Bootstrap + fonts + aos + icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Professional fonts: Poppins for body, Playfair for elegance, Montserrat for headings -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(45deg, #d9042b, #2a7faa); border-radius: 10px; }
+
+    /* ===== PROGRESS BAR ===== */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #d9042b, #2a7faa, #d9042b);
+      width: 0%;
+      z-index: 9999;
+      box-shadow: 0 0 15px #d9042b;
+      transition: width 0.1s ease;
+    }
+
+    /* ===== STICKY NAVBAR (professional) ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(217, 4, 43, 0.3);
+      padding: 15px 0;
+      z-index: 1000;
+      width: 100%;
+    }
+    .navbar-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #d9042b, #2a7faa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 10px rgba(217,4,43,0.3);
+    }
+    .nav-link {
+      color: #fff !important;
+      font-weight: 500;
+      margin: 0 12px;
+      position: relative;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      transition: 0.2s;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .nav-link:after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #d9042b, #2a7faa);
+      transition: width 0.3s;
+    }
+    .nav-link:hover:after {
+      width: 100%;
+    }
+    .nav-link:hover {
+      color: #fff;
+      text-shadow: 0 0 8px #2a7faa;
+    }
+
+    /* ===== HERO (cinematic) ===== */
+    .hero {
+      height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 30% 30%, #1a0c10, #020202);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('https://images.unsplash.com/photo-1574717024453-354056af482c?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+      opacity: 0.15;
+      animation: slowZoom 30s infinite alternate;
+    }
+    @keyframes slowZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.1); }
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, rgba(10,10,10,0.8), rgba(0,0,0,0.6));
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+    }
+    .hero h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #d9042b, #2a7faa, #d9042b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(217,4,43,0.5));
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.3rem;
+      font-weight: 300;
+      background: rgba(0,0,0,0.6);
+      padding: 8px 30px;
+      display: inline-block;
+      backdrop-filter: blur(8px);
+      border-left: 4px solid #d9042b;
+      border-right: 4px solid #2a7faa;
+      border-radius: 0;
+      letter-spacing: 2px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* ===== BUTTON CINEMATIC ===== */
+    .btn-cinematic {
+      background: transparent;
+      border: 2px solid #d9042b;
+      color: white;
+      padding: 14px 42px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: 0.3s;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 15px rgba(217,4,43,0.3);
+      margin-top: 30px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .btn-cinematic:hover {
+      background: #d9042b;
+      color: #000;
+      border-color: #2a7faa;
+      box-shadow: 0 0 40px #2a7faa, 0 0 80px #d9042b;
+      transform: translateY(-3px);
+    }
+
+    /* ===== ABOUT SECTION (studio) ===== */
+    .about-section {
+      padding: 100px 0;
+      background: #0f0f0f;
+      position: relative;
+      border-top: 1px solid #2a2a2a;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .about-card {
+      background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 4, 43, 0.3);
+      border-radius: 0;
+      padding: 60px;
+      transition: 0.4s;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .about-card:hover {
+      border-color: #2a7faa;
+      box-shadow: 0 0 50px rgba(42,127,170,0.3);
+    }
+    .founder-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #d9042b, #2a7faa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+    .stat-badge {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      padding: 12px 25px;
+      margin: 8px;
+      display: inline-block;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+    .stat-badge:hover {
+      border-color: #d9042b;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(217,4,43,0.2);
+    }
+
+    /* ===== REEL ZONE with WORKING VIDEOS ===== */
+    .reel-zone {
+      padding: 80px 0;
+      background: #0a0a0a;
+    }
+    .reel-card {
+      background: #151515;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 15px;
+      transition: 0.3s;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.8);
+      height: 100%;
+    }
+    .reel-card:hover {
+      transform: translateY(-10px);
+      border-color: #d9042b;
+      box-shadow: 0 30px 50px rgba(217,4,43,0.2);
+    }
+    .reel-card iframe {
+      border-radius: 4px;
+      border: 1px solid #333;
+      width: 100%;
+      height: 220px;
+    }
+    .badge-work {
+      background: #2a7faa;
+      color: white;
+      font-weight: 500;
+      padding: 5px 18px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-top: 15px;
+      letter-spacing: 1px;
+      font-size: 0.8rem;
+    }
+
+    /* ===== REEL STRIP (horizontal reel) ===== */
+    .reel-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 20px;
+      padding: 30px 10px;
+      scroll-snap-type: x mandatory;
+      background: #0d0d0d;
+      border-top: 1px solid #d9042b;
+      border-bottom: 1px solid #2a7faa;
+      scroll-behavior: smooth;
+    }
+    .reel-strip::-webkit-scrollbar { height: 5px; }
+    .reel-strip .reel-item {
+      min-width: 280px;
+      scroll-snap-align: start;
+      background: #151515;
+      border-radius: 8px;
+      padding: 15px;
+      border: 1px solid #333;
+      transition: 0.3s;
+    }
+    .reel-item:hover {
+      border-color: #d9042b;
+      transform: scale(0.98);
+    }
+    .reel-item video {
+      width: 100%;
+      border-radius: 4px;
+      pointer-events: auto;
+    }
+
+    /* ===== PRICING CARDS (professional) ===== */
+    .pricing-card {
+      background: #151515;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 40px 25px;
+      transition: 0.3s;
+      position: relative;
+      box-shadow: 0 20px 30px #000;
+    }
+    .pricing-card:hover {
+      transform: translateY(-15px);
+      border-color: #d9042b;
+      box-shadow: 0 0 50px rgba(42,127,170,0.3);
+    }
+    .pricing-card .price {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: #d9042b;
+    }
+    .btn-outline-cinematic {
+      background: transparent;
+      border: 2px solid #2a7faa;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 4px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .btn-outline-cinematic:hover {
+      background: #2a7faa;
+      color: #000;
+    }
+
+    /* ===== TESTIMONIAL ===== */
+    .testimonial {
+      background: rgba(20,20,20,0.7);
+      backdrop-filter: blur(8px);
+      border-left: 4px solid #d9042b;
+      border-right: 4px solid #2a7faa;
+      padding: 30px 50px;
+      font-size: 1.3rem;
+      font-weight: 400;
+      max-width: 900px;
+      margin: 30px auto;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* ===== CONTACT ===== */
+    .form-input {
+      background: rgba(20,20,20,0.8);
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 15px 25px;
+      color: white;
+      font-weight: 400;
+      transition: 0.3s;
+    }
+    .form-input:focus {
+      border-color: #d9042b;
+      box-shadow: 0 0 30px rgba(217,4,43,0.3);
+      outline: none;
+      background: #1a1a1a;
+    }
+
+    /* section scroll offset */
+    section {
+      scroll-margin-top: 90px;
+    }
+
+    footer {
+      background: #050505;
+      border-top: 1px solid #222;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 300;
+    }
+  </style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<!-- STICKY NAVBAR (professional) -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="#"><i class="fas fa-clapperboard me-2" style="color: #d9042b;"></i>OM VIDEOS</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#home">HOME</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">ABOUT</a></li>
+        <li class="nav-item"><a class="nav-link" href="#reels">WORK</a></li>
+        <li class="nav-item"><a class="nav-link" href="#pricing">PRICING</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">CONTACT</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="hero-content">
+    <h1 data-aos="fade-up" data-aos-duration="1200">CINEMATIC EDITING</h1>
+    <p data-aos="fade-up" data-aos-delay="200">FOUNDER: OMRAJ THATE</p>
+    <a href="#about" class="btn-cinematic" data-aos="zoom-in" data-aos-delay="400"><i class="fas fa-film me-2"></i>DISCOVER STUDIO</a>
+  </div>
+</section>
+
+<!-- ABOUT STUDIO SECTION -->
+<section id="about" class="about-section">
+  <div class="container">
+    <div class="about-card" data-aos="fade-up" data-aos-duration="1200">
+      <div class="row align-items-center">
+        <div class="col-lg-5 text-center">
+          <i class="fas fa-user-tie fa-6x mb-4" style="color: #d9042b; filter: drop-shadow(0 0 20px #2a7faa);"></i>
+          <div class="founder-name">OMRAJ THATE</div>
+          <p class="text-light mt-3" style="font-size:1.2rem; letter-spacing:2px;">EDITOR & STUDIO HEAD</p>
+          <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+            <span class="stat-badge"><i class="fas fa-video me-2"></i>8+ years</span>
+            <span class="stat-badge"><i class="fas fa-trophy me-2"></i>200+ projects</span>
+            <span class="stat-badge"><i class="fas fa-globe me-2"></i>global clients</span>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <h2 style="font-family: 'Montserrat', sans-serif; font-size: 2.5rem; font-weight:700; color:#d9042b;">THE STUDIO</h2>
+          <p class="lead mt-4" style="font-size:1.2rem;">Om Videos is a boutique <span class="text-info" style="color:#2a7faa !important;">cinematic editing studio</span> crafting visual stories with soul. From commercials to music videos, we transform raw footage into powerful narratives.</p>
+          <p class="mt-4"><i class="fas fa-check-circle me-2" style="color:#2a7faa;"></i> 4K HDR grading | <i class="fas fa-check-circle me-2" style="color:#2a7faa;"></i> sound design | <i class="fas fa-check-circle me-2" style="color:#2a7faa;"></i> color mastering</p>
+          <p class="mt-4" style="border-left:4px solid #d9042b; padding-left:20px; font-style:italic;">"We don't just cut – we sculpt emotion frame by frame."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REEL ZONE with WORKING VIDEO LINKS -->
+<section id="reels" class="reel-zone">
+  <div class="container text-center mb-5">
+    <h2 style="font-family:'Montserrat'; font-weight:700; font-size:3rem;" data-aos="fade-down">FEATURED WORK</h2>
+    <p class="text-light">professional edits — click to play</p>
+  </div>
+
+  <!-- first row: 3 cards with working iframes -->
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="flip-left" data-aos-duration="1000">
+        <div class="reel-card">
+          <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&rel=0&modestbranding=1" allowfullscreen></iframe>
+          <div class="badge-work"><i class="fas fa-film me-1"></i> COMMERCIAL</div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="flip-left" data-aos-delay="150" data-aos-duration="1000">
+        <div class="reel-card">
+          <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&rel=0&modestbranding=1" allowfullscreen></iframe>
+          <div class="badge-work"><i class="fas fa-music me-1"></i> MUSIC VIDEO</div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="flip-left" data-aos-delay="300" data-aos-duration="1000">
+        <div class="reel-card">
+          <iframe src="https://player.vimeo.com/video/76979871?autoplay=0&title=0&byline=0&portrait=0" allowfullscreen></iframe>
+          <div class="badge-work"><i class="fas fa-crown me-1"></i> CINEMATIC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORIZONTAL REEL STRIP (working video files) -->
+  <div class="reel-strip mt-5">
+    <div class="reel-item">
+      <video controls playsinline src="https://assets.mixkit.co/videos/40860/40860-720.mp4"></video>
+      <p class="mt-2"><i class="fas fa-eye me-2"></i> 2.3M views</p>
+    </div>
+    <div class="reel-item">
+      <video controls playsinline src="https://assets.mixkit.co/videos/39560/39560-720.mp4"></video>
+      <p class="mt-2"><i class="fas fa-fire me-2"></i> trending</p>
+    </div>
+    <div class="reel-item">
+      <video controls playsinline src="https://assets.mixkit.co/videos/34168/34168-720.mp4"></video>
+      <p class="mt-2"><i class="fas fa-star me-2"></i> featured</p>
+    </div>
+    <div class="reel-item">
+      <video controls playsinline src="https://assets.mixkit.co/videos/39840/39840-720.mp4"></video>
+      <p class="mt-2"><i class="fas fa-award me-2"></i> award</p>
+    </div>
+    <div class="reel-item">
+      <video controls playsinline src="https://assets.mixkit.co/videos/40350/40350-720.mp4"></video>
+      <p class="mt-2"><i class="fas fa-play-circle me-2"></i> new</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING SECTION -->
+<section id="pricing" class="container py-5">
+  <h2 class="text-center" style="font-family:Montserrat; font-weight:700; font-size:3rem;" data-aos="fade">EDIT PACKAGES</h2>
+  <div class="row mt-5 g-4">
+    <div class="col-md-4" data-aos="fade-right" data-aos-duration="900">
+      <div class="pricing-card text-center">
+        <i class="fas fa-video fa-3x mb-3" style="color:#2a7faa;"></i>
+        <h3>REEL PACK</h3>
+        <div class="price">₹1,999</div>
+        <p class="py-3">shorts & reels<br>color correction</p>
+        <button class="btn-outline-cinematic w-100" onclick="alert('Inquiry sent for Reel Pack')">INQUIRE</button>
+      </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-duration="900">
+      <div class="pricing-card text-center" style="border-color:#2a7faa;">
+        <i class="fas fa-clapperboard fa-3x mb-3" style="color:#d9042b;"></i>
+        <h3>PRO EDIT</h3>
+        <div class="price">₹4,999</div>
+        <p class="py-3">YouTube / 4K<br>full grade + audio</p>
+        <button class="btn-outline-cinematic w-100" onclick="alert('Inquiry sent for Pro Edit')">INQUIRE</button>
+      </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-left" data-aos-duration="900">
+      <div class="pricing-card text-center">
+        <i class="fas fa-crown fa-3x mb-3" style="color:#ffb347;"></i>
+        <h3>CINEMATIC</h3>
+        <div class="price">₹9,999</div>
+        <p class="py-3">commercial / film<br>cinematic grade</p>
+        <button class="btn-outline-cinematic w-100" onclick="alert('Inquiry sent for Cinematic')">INQUIRE</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="container my-5">
+  <div class="testimonial" data-aos="zoom-in-up">
+    <i class="fas fa-quote-left fa-2x me-3" style="color:#d9042b;"></i> Omraj's editing transformed our brand film. Pure cinematic magic. <span style="color:#2a7faa;">– Priya Mehra, director</span>
+  </div>
+  <div class="testimonial" data-aos="zoom-in-up" data-aos-delay="200">
+    <i class="fas fa-quote-left fa-2x me-3" style="color:#2a7faa;"></i> The most detailed editor we've worked with. Absolutely worth it. <span style="color:#d9042b;">– Rajeev Kapoor, producer</span>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="container py-5 text-center">
+  <h2 style="font-family:Montserrat; font-weight:700;" data-aos="fade">START YOUR PROJECT</h2>
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <form action="https://formsubmit.co/omvideos@gmail.com" method="POST" class="mt-5" data-aos="fade-up">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="name" class="form-input form-control mb-4" placeholder="your name" required>
+        <input type="email" name="email" class="form-input form-control mb-4" placeholder="email" required>
+        <textarea name="message" class="form-input form-control mb-4" rows="4" placeholder="tell us about your project..."></textarea>
+        <button type="submit" class="btn-cinematic w-50"><i class="fas fa-paper-plane"></i> SEND</button>
+      </form>
+      <div class="mt-5 fs-4" data-aos="flip-up">
+        <i class="fas fa-phone-alt me-2" style="color:#d9042b;"></i> +91 81496 18916  <span class="mx-3">|</span> <i class="fas fa-envelope me-2" style="color:#2a7faa;"></i> omvideos@gmail.com
+      </div>
+      <p class="mt-4 text-secondary">Mumbai | India — available worldwide</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="text-center py-4">
+  <p class="mb-0">© 2026 OM VIDEOS — CINEMATIC EDITING STUDIO. FOUNDER: OMRIJ THATE</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: false });
+
+  // Scroll progress bar
+  window.onscroll = function() {
+    let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    let scrolled = (winScroll / height) * 100;
+    document.getElementById("progressBar").style.width = scrolled + "%";
+  };
+
+  // smooth scroll with offset for sticky nav
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if(target) {
+        const offset = 80;
+        window.scrollTo({ top: target.offsetTop - offset, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
